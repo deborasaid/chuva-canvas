@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chuva no Canvas</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden; /* Impede rolagem */
+        background: #111; /* Fundo escuro */
+    }
+
+    canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #00000033; /* preto transparente */
+    }
+</style>
+</head>
+<body>
+<canvas id="chuva"></canvas>
+
+<script>
+const canvas = document.getElementById("chuva");
+const ctx = canvas.getContext("2d");
+
+// Ajusta tamanho do canvas conforme a tela
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+// Classe para representar cada gota de chuva
+class Gota {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.velY = 4 + Math.random() * 4;
+        this.altura = 10 + Math.random() * 10;
+    }
+
+    desenhar() {
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x, this.y + this.altura);
+        ctx.strokeStyle = "#00bfff"; // azul claro
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+
+    atualizar() {
+        this.y += this.velY;
+        if (this.y > canvas.height) {
+            this.y = -10;
+            this.x = Math.random() * canvas.width;
+        }
+        this.desenhar();
+    }
+}
+
+const gotas = [];
+for (let i = 0; i < 200; i++) {
+    gotas.push(new Gota());
+}
+
+function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    gotas.forEach(g => g.atualizar());
+    requestAnimationFrame(animar);
+}
+
+animar();
+</script>
+</body>
+</html>
